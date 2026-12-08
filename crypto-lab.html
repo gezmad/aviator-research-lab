@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>Aviator Research Lab — Crypto Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--line:#30435d;--text:#edf3fb;--muted:#a7b6ca;--accent:#5ee0b5}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui}
+main{max-width:760px;margin:24px auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:1.55rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}p,.muted{color:var(--muted)}label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 5px}
+input,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b1423;color:var(--text);font:inherit}
+textarea{min-height:74px;resize:vertical}button{padding:12px 16px;border:0;border-radius:9px;background:var(--accent);color:#062019;font-weight:700;margin:12px 8px 0 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1423;padding:12px;border-radius:9px;color:#d8e7f8}
+.warning{border-left:3px solid #e4b65c;padding-left:12px}.ok{color:#5ee0b5}.bad{color:#ff9d9d}a{color:var(--accent)}
+</style></head>
+<body><main>
+<h1>Aviator Research Lab · Crypto Lab</h1>
+<p>Offline cryptographic checks for data you provide. No game-server connection is made.</p>
+<section class="card">
+<h2>1. Verify a revealed server seed</h2>
+<p class="muted">Enter the revealed seed and the SHA-256 commitment shown before that round. This checks whether the seed matches its commitment.</p>
+<label for="seed">Revealed server seed</label><textarea id="seed" autocomplete="off"></textarea>
+<label for="commit">Published SHA-256 hash (64 hex characters)</label><input id="commit" autocomplete="off" spellcheck="false">
+<button id="verify">Verify commitment</button><pre id="verifyResult" aria-live="polite">Waiting for inputs.</pre>
+</section>
+<section class="card">
+<h2>2. Explore candidate digests</h2>
+<p class="muted">These are generic SHA-512/HMAC experiments, not confirmed SPRIBE round calculations.</p>
+<label for="server">Server seed</label><textarea id="server" autocomplete="off"></textarea>
+<label for="clients">Client seeds (one per line)</label><textarea id="clients" autocomplete="off"></textarea>
+<label for="nonce">Nonce / round counter (if supplied)</label><input id="nonce" autocomplete="off">
+<button id="digest">Calculate candidate digests</button><pre id="digestResult" aria-live="polite">No digest calculated.</pre>
+</section>
+<section class="card">
+<h2>3. Local random generator test</h2>
+<p class="muted">Generates a fresh local random seed using your browser's cryptographic random generator. It is not the game's RNG.</p>
+<button id="random">Generate local seed</button><pre id="randomResult" aria-live="polite">No seed generated.</pre>
+</section>
+<section class="card warning">
+<strong>Research boundary</strong>
+<p>Matching a SHA-256 commitment verifies a revealed seed against a prior hash. It does not reveal a future server seed. Candidate digests do not establish the game's exact hash construction or crash-point formula. Do not treat these outputs as next-round predictions.</p>
+</section>
+<p><a href="./">← Back to Round Check</a></p>
+</main>
+<script type="module">
+import {verifySha256Commitment,researchDigestCandidates,generateLocalSeed} from './crypto-lab.js';
+const $=id=>document.getElementById(id);
+$('verify').addEventListener('click',async()=>{
+ try{const r=await verifySha256Commitment($('seed').value,$('commit').value);$('verifyResult').textContent=(r.valid?'MATCH: commitment verified.':'NO MATCH: seed does not match this commitment.')+'\nCalculated: '+r.actual+'\nProvided: '+r.expected;$('verifyResult').className=r.valid?'ok':'bad';}
+ catch(e){$('verifyResult').textContent=e.message;}
+});
+$('digest').addEventListener('click',async()=>{
+ try{const r=await researchDigestCandidates({serverSeed:$('server').value,clientSeeds:$('clients').value.split(/\r?\n/).filter(Boolean),nonce:$('nonce').value});$('digestResult').textContent=JSON.stringify(r,null,2)+'\n\nThese are candidate constructions only; not an official game result.';}
+ catch(e){$('digestResult').textContent=e.message;}
+});
+$('random').addEventListener('click',()=>{try{$('randomResult').textContent=generateLocalSeed(32);}catch(e){$('randomResult').textContent=e.message;}});
+</script></body></html>
