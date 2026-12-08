@@ -3,47 +3,117 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1220"><link rel="manifest" href="./manifest.json">
-<title>Aviator — Round Check</title>
+<title>Aviator Research Lab</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--line:#30435d;--text:#edf3fb;--muted:#a7b6ca;--accent:#5ee0b5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3150 0,#0b1220 58%);color:var(--text);font:16px/1.5 system-ui;padding:22px}
-main{max-width:520px;margin:8vh auto 0}h1{font-size:1.65rem;margin:0}p{color:var(--muted)}.sub{margin:5px 0 24px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 50px #0005}
-.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:7px}input{width:100%;min-width:0;padding:14px 8px;border-radius:10px;border:1px solid var(--line);background:#0b1423;color:var(--text);font:inherit;text-align:center}
-button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:11px;background:var(--accent);color:#062019;font-weight:750;font-size:1rem}
-.result{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0d192a;text-align:center}
-.result strong{display:block;font-size:1.25rem;letter-spacing:.02em}.result small{display:block;color:var(--muted);margin-top:6px}
-.note{font-size:.84rem;margin:16px 2px 0}.foot{text-align:center;font-size:.78rem;margin-top:18px}
-@media(max-width:380px){body{padding:14px}.card{padding:15px}.inputs{gap:7px}input{padding:12px 3px}}
+:root{color-scheme:dark;--bg:#09111e;--panel:#121f32;--panel2:#0d1828;--line:#2a3d57;--text:#edf3fb;--muted:#9fb0c7;--accent:#5ee0b5;--warn:#e8bc65;--red:#ff8989}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a304b 0,#09111e 58%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:18px}
+main{max-width:980px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 18px}h1{font-size:1.65rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}.muted,p{color:var(--muted)}.sub{margin:4px 0 0}.tag{font-size:.75rem;color:var(--accent);border:1px solid #397c6b;padding:4px 9px;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 12px 35px #0003;margin-bottom:14px}.wide{grid-column:1/-1}
+label{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 5px}input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit}textarea{min-height:120px;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}button,.filebtn{display:inline-block;padding:11px 14px;border:0;border-radius:9px;background:var(--accent);color:#062019;font-weight:750;font-size:.9rem;cursor:pointer;text-align:center}button.secondary,.filebtn.secondary{background:#263a54;color:var(--text);border:1px solid var(--line)}button.danger{background:#512d38;color:#ffe1e1;border:1px solid #874454}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button,.actions .filebtn{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.stat{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px}.stat small{display:block;color:var(--muted);font-size:.76rem}.stat strong{display:block;font-size:1.15rem;margin-top:4px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);font-size:.86rem}th{color:var(--muted);font-weight:600}td:last-child,th:last-child{text-align:right}.tablewrap{overflow:auto;max-height:360px}.barrow{display:grid;grid-template-columns:75px 1fr 65px;gap:9px;align-items:center;margin:10px 0;font-size:.84rem}.track{height:9px;background:#26384f;border-radius:99px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:99px}.notice{border-left:3px solid var(--warn);padding:8px 12px;background:#241f16;border-radius:5px;color:#ead9b7;font-size:.86rem}.status{min-height:22px;font-size:.84rem;color:var(--muted);margin-top:8px}.ok{color:var(--accent)}.bad{color:var(--red)}a{color:var(--accent)}.foot{text-align:center;color:var(--muted);font-size:.8rem;margin:18px 0}
+@media(max-width:650px){body{padding:12px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}h1{font-size:1.4rem}}
 </style>
 </head>
 <body><main>
-<h1>Aviator Round Check</h1>
-<p class="sub">Enter the last 3 completed multipliers, oldest to newest.</p>
+<header class="top"><div><h1>Aviator Research Lab</h1><p class="sub">Completed-round history · offline storage · descriptive statistics</p></div><span class="tag">NO LIVE FEED · NO PREDICTIONS</span></header>
+<div class="notice">This tool records and analyses completed rounds only. Past multipliers cannot reveal the next hidden result. It does not connect to SPRIBE, place bets, or generate a winning signal.</div>
+<div class="grid" style="margin-top:14px">
 <section class="card">
-<div class="inputs">
-<div><label for="r1">Round 1 · oldest</label><input id="r1" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="1.24"></div>
-<div><label for="r2">Round 2</label><input id="r2" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="2.10"></div>
-<div><label for="r3">Round 3 · latest</label><input id="r3" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="1.08"></div>
-</div>
-<button id="check" type="button">Check next round</button>
-<div class="result" aria-live="polite"><strong id="output">WAITING FOR INPUT</strong><small id="detail">No result has been analysed yet.</small></div>
-<p class="note">Important: these three past multipliers cannot reveal the next result. Aviator uses fresh round inputs and a cryptographic process; historical patterns do not provide a dependable next-round signal. This tool will not invent a multiplier or claim a winning percentage.</p>
+<h2>Add one completed round</h2>
+<div class="row"><div><label for="roundId">Round ID (optional)</label><input id="roundId" inputmode="numeric" placeholder="e.g. 3241093"></div><div><label for="multiplier">Multiplier</label><input id="multiplier" inputmode="decimal" type="number" min="1" max="1000000" step="0.01" placeholder="1.42"></div></div>
+<div class="actions"><button id="addRound">Save round</button></div><div class="status" id="singleStatus" aria-live="polite"></div>
 </section>
-<p class="foot"><a href="./crypto-lab.html" style="color:var(--accent)">Open Cryptographic Research Lab</a><br>Offline-ready · No account connection · No bets placed</p>
+<section class="card">
+<h2>Paste / import multiple rounds</h2>
+<p class="muted" style="margin:0">Paste multipliers separated by commas or new lines, or rows like roundID,multiplier. Round IDs are optional.</p>
+<label for="bulk">Round data</label><textarea id="bulk" placeholder="1.19x, 3.67x, 4.03x&#10;or&#10;3241093,1.42&#10;3241094,2.15"></textarea>
+<label for="order">Paste order</label><select id="order"><option value="newest">Newest first (top value is latest)</option><option value="oldest">Oldest first</option></select>
+<div class="actions"><button id="importBulk">Import rounds</button><button class="secondary" id="clearBulk">Clear box</button></div><div class="status" id="bulkStatus" aria-live="polite"></div>
+</section>
+<section class="card wide">
+<div class="row" style="justify-content:space-between"><div><h2 style="margin-bottom:3px">Historical statistics</h2><span class="muted" style="font-size:.82rem">Calculated from saved completed rounds</span></div><span class="muted" id="updated">No data yet</span></div>
+<div class="stats" style="margin-top:13px">
+<div class="stat"><small>Rounds saved</small><strong id="count">0</strong></div><div class="stat"><small>Average</small><strong id="mean">—</strong></div><div class="stat"><small>Median</small><strong id="median">—</strong></div><div class="stat"><small>Range</small><strong id="range">—</strong></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div><h2>Threshold frequency</h2><div id="thresholds"><p class="muted">Add rounds to calculate frequencies.</p></div></div>
+<div><h2>Sample distribution</h2><div id="distribution"><p class="muted">Waiting for data.</p></div><p class="muted" style="font-size:.78rem">Percentages describe this saved sample only; they are not forecasts.</p></div>
+</div>
+</section>
+<section class="card wide">
+<div class="row" style="justify-content:space-between"><div><h2 style="margin-bottom:3px">Saved round history</h2><span class="muted" style="font-size:.82rem">Latest entry shown first · stored on this device/browser</span></div><span class="muted" id="historyCount">0 records</span></div>
+<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>#</th><th>Round ID</th><th>Multiplier</th><th>Saved</th><th></th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">No rounds saved yet.</td></tr></tbody></table></div>
+<div class="actions"><button class="secondary" id="exportCsv">Export CSV</button><button class="secondary" id="exportJson">Backup JSON</button><label class="filebtn secondary" for="restoreFile">Restore JSON</label><input id="restoreFile" type="file" accept="application/json,.json" hidden><button class="danger" id="deleteAll">Delete all history</button></div>
+<div class="status" id="backupStatus" aria-live="polite"></div>
+</section>
+<section class="card wide">
+<h2>Research notes</h2>
+<p class="muted">A run of low or high multipliers is descriptive history, not evidence that the next round is due to change. A cryptographic commitment can verify a revealed seed against a previously published hash, but it cannot reveal an unrevealed future seed.</p>
+<p><a href="./crypto-lab.html">Open Cryptographic Research Lab →</a></p>
+</section>
+</div>
+<footer class="foot">Offline-ready after first load · No account connection · No bets placed · Export backups before clearing browser data</footer>
 </main>
 <script>
-const el=id=>document.getElementById(id);
-el('check').addEventListener('click',()=>{
- const values=['r1','r2','r3'].map(id=>Number(el(id).value));
- if(values.some((v,i)=>!Number.isFinite(v)||v<1||v>1000000||el(['r1','r2','r3'][i]).value.trim()==='')){
-  el('output').textContent='INPUT INCOMPLETE';
-  el('detail').textContent='Enter all 3 completed multipliers (minimum 1.00x).';
-  return;
+(() => {
+'use strict';
+const KEY='aviator-research-rounds-v1';
+const $=id=>document.getElementById(id);
+let rounds=[];
+const now=()=>new Date().toISOString();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');rounds=Array.isArray(v)?v.filter(x=>x&&Number.isFinite(Number(x.multiplier))&&Number(x.multiplier)>=1):[];}catch{rounds=[];}}
+function save(){localStorage.setItem(KEY,JSON.stringify(rounds));}
+function msg(id,text,kind=''){const e=$(id);e.textContent=text;e.className='status '+kind;}
+function fmt(v){return Number(v).toFixed(2)+'x';}
+function add(value,id=''){const n=Number(value);if(!Number.isFinite(n)||n<1||n>1000000) return {ok:false,reason:'Multiplier must be between 1.00x and 1,000,000x.'};
+ const rid=String(id||'').trim();if(rid&&rounds.some(r=>r.roundId===rid))return {ok:false,reason:'Round ID already exists: '+rid};
+ rounds.unshift({roundId:rid,multiplier:n,savedAt:now()});return {ok:true};}
+function median(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function pct(n,total){return total?(100*n/total).toFixed(1)+'%':'0.0%';}
+function render(){
+ const a=rounds.map(r=>Number(r.multiplier)),n=a.length;
+ $('count').textContent=n;$('historyCount').textContent=n+' records';
+ $('updated').textContent=n?'Updated '+new Date(rounds[0].savedAt).toLocaleString():'No data yet';
+ $('mean').textContent=n?fmt(a.reduce((s,x)=>s+x,0)/n):'—';
+ $('median').textContent=n?fmt(median(a)):'—';
+ $('range').textContent=n?fmt(Math.min(...a))+' – '+fmt(Math.max(...a)):'—';
+ const ts=[1.5,2,3,5,10,50,100];
+ $('thresholds').innerHTML=n?ts.map(t=>{const c=a.filter(x=>x>=t).length;return '<div class="barrow"><span>≥ '+t+'x</span><div class="track"><div class="fill" style="width:'+c/n*100+'%"></div></div><strong>'+c+' · '+pct(c,n)+'</strong></div>';}).join(''):'<p class="muted">Add rounds to calculate frequencies.</p>';
+ const bins=[{l:'1.00–1.49x',f:x=>x<1.5},{l:'1.50–1.99x',f:x=>x>=1.5&&x<2},{l:'2.00–4.99x',f:x=>x>=2&&x<5},{l:'5.00–9.99x',f:x=>x>=5&&x<10},{l:'10x+',f:x=>x>=10}];
+ $('distribution').innerHTML=n?bins.map(b=>{const c=a.filter(b.f).length;return '<div class="barrow"><span>'+b.l+'</span><div class="track"><div class="fill" style="width:'+c/n*100+'%"></div></div><strong>'+pct(c,n)+'</strong></div>';}).join(''):'<p class="muted">Waiting for data.</p>';
+ $('history').innerHTML=n?rounds.slice(0,250).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+(r.roundId?escapeHtml(r.roundId):'—')+'</td><td><strong>'+fmt(r.multiplier)+'</strong></td><td>'+new Date(r.savedAt).toLocaleString()+'</td><td><button class="danger" style="padding:6px 9px;margin:0" data-remove="'+i+'">Remove</button></td></tr>').join(''):'<tr><td colspan="5" class="muted">No rounds saved yet.</td></tr>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('addRound').addEventListener('click',()=>{const r=add($('multiplier').value,$('roundId').value);if(!r.ok){msg('singleStatus',r.reason,'bad');return;}save();render();$('multiplier').value='';$('roundId').value='';msg('singleStatus','Round saved on this device.','ok');});
+function parseBulk(raw){
+ const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),out=[];
+ for(const line of lines){
+  const csv=line.match(/^\s*(\d{5,})\s*[,;\t]\s*(\d+(?:\.\d+)?)\s*x?\s*$/i);
+  const round=line.match(/(?:ROUND\s*)?(\d{5,})\D+(\d+(?:\.\d+)?)\s*x/i);
+  if(csv){out.push({id:csv[1],value:Number(csv[2])});continue;}
+  if(round){out.push({id:round[1],value:Number(round[2])});continue;}
+  const tokens=line.match(/\d+(?:\.\d+)?\s*x?/gi)||[];
+  for(const t of tokens){const v=Number(t.toLowerCase().replace('x',''));if(Number.isFinite(v)&&v>=1&&v<=1000000)out.push({id:'',value:v});}
  }
- el('output').textContent='NEXT ROUND: UNPREDICTABLE';
- el('detail').textContent='Your inputs: '+values.map(v=>v.toFixed(2)+'x').join(' → ')+' · No reliable signal.';
+ return out;
+}
+$('importBulk').addEventListener('click',()=>{
+ const data=parseBulk($('bulk').value);if(!data.length){msg('bulkStatus','No valid multipliers found. Paste values like 1.19x, 3.67x or ID,multiplier.','bad');return;}
+ if($('order').value==='newest')data.reverse();
+ let saved=0,dupes=0,invalid=0;for(const x of data){const r=add(x.value,x.id);if(r.ok)saved++;else if(r.reason.startsWith('Round ID already'))dupes++;else invalid++;}
+ save();render();msg('bulkStatus',saved+' saved · '+dupes+' duplicate IDs skipped · '+invalid+' invalid rows skipped. Existing records were kept.','ok');
 });
-if('serviceWorker'in navigator&&isSecureContext){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+$('clearBulk').addEventListener('click',()=>{$('bulk').value='';msg('bulkStatus','Paste box cleared.');});
+$('history').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;rounds.splice(Number(b.dataset.remove),1);save();render();});
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('exportCsv').addEventListener('click',()=>{const rows=[['round_id','multiplier','saved_at'],...rounds.map(r=>[r.roundId,r.multiplier,r.savedAt])];download('aviator-rounds.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');msg('backupStatus','CSV export created.');});
+$('exportJson').addEventListener('click',()=>{download('aviator-research-backup.json',JSON.stringify({version:1,exportedAt:now(),rounds},null,2),'application/json');msg('backupStatus','JSON backup created. Keep it somewhere safe.','ok');});
+$('restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),data=Array.isArray(obj)?obj:obj.rounds;if(!Array.isArray(data))throw Error('Backup file has no rounds array.');let added=0,skipped=0;for(const x of data){const r=add(x.multiplier,x.roundId||'');if(r.ok){rounds[0].savedAt=x.savedAt||rounds[0].savedAt;added++;}else skipped++;}save();render();msg('backupStatus','Restore complete: '+added+' added, '+skipped+' skipped. Existing data preserved.','ok');}catch(err){msg('backupStatus','Restore failed: '+err.message,'bad');}e.target.value='';});
+$('deleteAll').addEventListener('click',()=>{if(!rounds.length)return;if(!confirm('Delete all saved rounds from this browser? Export a backup first if needed.'))return;rounds=[];save();render();msg('backupStatus','All local history deleted.');});
+load();render();
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
 </script>
 </body></html>
