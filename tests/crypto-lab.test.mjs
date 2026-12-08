@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { webcrypto } from 'node:crypto';
 import { sha256Hex, sha512Hex, hmacSha512Hex, verifySha256Commitment, generateLocalSeed, researchDigestCandidates } from '../crypto-lab.js';
-
-globalThis.crypto = webcrypto;
 
 test('SHA-256 matches the standard abc test vector', async () => {
   assert.equal(await sha256Hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
