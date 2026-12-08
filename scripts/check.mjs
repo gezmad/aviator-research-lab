@@ -17,4 +17,15 @@ for (const id of ['r1','r2','r3','check','output','detail']) {
 for (const phrase of ['next round: unpredictable', 'cannot reveal the next result', 'will not invent a multiplier']) {
   if (!html.toLowerCase().includes(phrase)) throw new Error('Missing safety/limitation label: ' + phrase);
 }
-console.log('Static checks passed: inline JS syntax, unique IDs, 3 inputs, output control, and no-prediction disclosure.');
+if (!html.includes("crypto-lab.html")) throw new Error('Missing link to the cryptographic research lab.');
+const cryptoModule = await import('../crypto-lab.js');
+const { webcrypto } = await import('node:crypto');
+globalThis.crypto ??= webcrypto;
+if (await cryptoModule.sha256Hex('abc') !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') {
+  throw new Error('SHA-256 known-answer test failed.');
+}
+const commitment = await cryptoModule.sha256Hex('seed-check');
+if (!(await cryptoModule.verifySha256Commitment('seed-check', commitment)).valid) {
+  throw new Error('SHA-256 commitment verification test failed.');
+}
+console.log('Checks passed: UI syntax, IDs, no-prediction disclosure, SHA-256 test vector, and commitment verification.');
