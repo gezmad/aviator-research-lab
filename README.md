@@ -15,6 +15,7 @@ An offline-ready browser app for recording completed rounds and exploring descri
 - Newest-first or oldest-first import ordering.
 - Local browser storage; no account or server connection.
 - Average, median, minimum/maximum, threshold frequencies, and multiplier distribution.
+- Automatic Roman Urdu research report: below-2x frequency, 10x+/50x+ frequency, current and longest low/high streaks, historical gaps between 10x+ rounds, and recent-vs-prior 20-round comparison.
 - Remove individual records.
 - CSV export and JSON backup/restore.
 - Offline app shell after the first successful online load.
