@@ -11,7 +11,7 @@ const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
 
-for (const id of ['roundId','multiplier','addRound','bulk','order','importBulk','count','mean','median','range','thresholds','distribution','history','exportCsv','exportJson','restoreFile','deleteAll']) {
+for (const id of ['roundId','multiplier','addRound','bulk','order','importBulk','count','mean','median','range','thresholds','distribution','history','exportCsv','exportJson','restoreFile','deleteAll','researchPanel','researchReport']) {
   if (!ids.includes(id)) throw new Error('Missing dashboard element: ' + id);
 }
 for (const phrase of ['past multipliers cannot reveal the next hidden result', 'no live feed', 'does not connect to spribe']) {
@@ -31,4 +31,5 @@ const commitment = await cryptoModule.sha256Hex('seed-check');
 if (!(await cryptoModule.verifySha256Commitment('seed-check', commitment)).valid) {
   throw new Error('SHA-256 commitment verification test failed.');
 }
-console.log('Checks passed: dashboard syntax, required controls, storage/export features, no-prediction disclosure, and SHA-256 verification.');
+if (!html.includes('function renderResearch()') || !html.includes('Recent comparison:') || !html.includes('10x+ gap:')) throw new Error('Missing automatic research report logic.');
+console.log('Checks passed: dashboard syntax, research report, required controls, storage/export features, no-prediction disclosure, and SHA-256 verification.');
