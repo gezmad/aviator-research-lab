@@ -11,13 +11,16 @@ const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
 
-for (const id of ['r1','r2','r3','check','output','detail']) {
-  if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
+for (const id of ['roundId','multiplier','addRound','bulk','order','importBulk','count','mean','median','range','thresholds','distribution','history','exportCsv','exportJson','restoreFile','deleteAll']) {
+  if (!ids.includes(id)) throw new Error('Missing dashboard element: ' + id);
 }
-for (const phrase of ['next round: unpredictable', 'cannot reveal the next result', 'will not invent a multiplier']) {
+for (const phrase of ['past multipliers cannot reveal the next hidden result', 'no live feed', 'does not connect to spribe']) {
   if (!html.toLowerCase().includes(phrase)) throw new Error('Missing safety/limitation label: ' + phrase);
 }
-if (!html.includes("crypto-lab.html")) throw new Error('Missing link to the cryptographic research lab.');
+for (const feature of ['localStorage', 'parseBulk', 'exportCsv', 'exportJson', 'restoreFile', 'data-remove']) {
+  if (!html.includes(feature)) throw new Error('Missing expected app feature: ' + feature);
+}
+if (!html.includes('crypto-lab.html')) throw new Error('Missing link to the cryptographic research lab.');
 const cryptoModule = await import('../crypto-lab.js');
 const { webcrypto } = await import('node:crypto');
 globalThis.crypto ??= webcrypto;
@@ -28,4 +31,4 @@ const commitment = await cryptoModule.sha256Hex('seed-check');
 if (!(await cryptoModule.verifySha256Commitment('seed-check', commitment)).valid) {
   throw new Error('SHA-256 commitment verification test failed.');
 }
-console.log('Checks passed: UI syntax, IDs, no-prediction disclosure, SHA-256 test vector, and commitment verification.');
+console.log('Checks passed: dashboard syntax, required controls, storage/export features, no-prediction disclosure, and SHA-256 verification.');
