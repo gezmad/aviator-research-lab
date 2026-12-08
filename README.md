@@ -28,6 +28,6 @@ Offline-first browser app for recording **completed** Aviator rounds and inspect
 - **No live results feed is connected.** Rounds must be entered or pasted by the user.
 - No official Spribe algorithm / Provably Fair verification is implemented.
 - Historical frequencies and streaks cannot predict the next hidden round and are not betting signals.
-- No real Android device or live GitHub Pages deployment test has been completed by the authoring assistant.
+- GitHub Actions static check and GitHub Pages deployment completed successfully for the current published revision. Real Android-device behavior and live gameplay-feed integration have not been tested.
 - Local data is stored in that browser profile. Clearing site data can erase it; export backups regularly.
 - This compact repository app is not the separate multi-page Claude project and does not include its four-model backtester, conditional-frequency engine, encrypted backup system, or full verifier.
