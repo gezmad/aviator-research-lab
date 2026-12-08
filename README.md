@@ -18,6 +18,12 @@ Offline-first browser app for recording **completed** Aviator rounds and inspect
 4. Open the Pages URL shown in Settings → Pages over HTTPS.
 5. Test saving a sample round, reload, export a backup, and then test offline mode.
 
+## Cryptographic research lab
+- Open `crypto-lab.html` to verify a revealed server seed against a published SHA-256 commitment.
+- Includes browser Web Crypto SHA-256, SHA-512, HMAC-SHA-512, and a local CSPRNG demonstration.
+- Candidate digest constructions are explicitly exploratory; the exact SPRIBE hash-to-multiplier algorithm is not claimed or assumed.
+- Run `node --test tests/crypto-lab.test.mjs` for cryptographic test vectors.
+
 ## Important limitations
 - **No live results feed is connected.** Rounds must be entered or pasted by the user.
 - No official Spribe algorithm / Provably Fair verification is implemented.
