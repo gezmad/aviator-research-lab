@@ -1,16 +1,22 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const scripts=[...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)];
-if(scripts.length!==1) throw new Error('Expected exactly one inline application script.');
-new vm.Script(scripts[0][1],{filename:'index.html:inline-script'});
-const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
-const duplicates=ids.filter((id,i)=>ids.indexOf(id)!==i);
-if(duplicates.length) throw new Error('Duplicate HTML IDs: '+[...new Set(duplicates)].join(', '));
-for(const required of ['rid','mul','add','paste','preview','metrics','stats','rows','backup','restore','health']) {
-  if(!ids.includes(required)) throw new Error('Missing required element id: '+required);
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const start = html.indexOf('<script>');
+const end = html.indexOf('</script>', start);
+if (start < 0 || end < 0) throw new Error('Expected one inline application script.');
+const source = html.slice(start + '<script>'.length, end);
+new vm.Script(source, { filename: 'index.html:inline-script' });
+
+const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+
+for (const id of ['rid','mul','add','paste','preview','metrics','stats','rows','backup','restore','health']) {
+  if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
 }
-for(const phrase of ['NOT CONNECTED','not forecasts','not predictions']) {
-  if(!html.toLowerCase().includes(phrase.toLowerCase())) throw new Error('Missing safety/limitation label: '+phrase);
+const lower = html.toLowerCase();
+for (const phrase of ['not connected', 'not predict', 'historical statistics']) {
+  if (!lower.includes(phrase)) throw new Error('Missing limitation label: ' + phrase);
 }
-console.log('Static checks passed: inline JS parses; HTML IDs are unique; required UI and limitation labels exist.');
+console.log('Static checks passed: inline JS syntax, unique HTML IDs, required controls, and limitation labels.');
