@@ -42,6 +42,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <div><h2>Sample distribution</h2><div id="distribution"><p class="muted">Waiting for data.</p></div><p class="muted" style="font-size:.78rem">Percentages describe this saved sample only; they are not forecasts.</p></div>
 </div>
 </section>
+<section class="card wide" id="researchPanel">
+<h2>Automatic research report</h2>
+<p class="muted" style="margin:0 0 10px">Roman Urdu mein saved history ka breakdown — koi next-round prediction nahi.</p>
+<div id="researchReport" aria-live="polite"><p class="muted">Rounds import karte hi report yahan banegi.</p></div>
+</section>
 <section class="card wide">
 <div class="row" style="justify-content:space-between"><div><h2 style="margin-bottom:3px">Saved round history</h2><span class="muted" style="font-size:.82rem">Latest entry shown first · stored on this device/browser</span></div><span class="muted" id="historyCount">0 records</span></div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>#</th><th>Round ID</th><th>Multiplier</th><th>Saved</th><th></th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">No rounds saved yet.</td></tr></tbody></table></div>
@@ -72,8 +77,37 @@ function add(value,id=''){const n=Number(value);if(!Number.isFinite(n)||n<1||n>1
  rounds.unshift({roundId:rid,multiplier:n,savedAt:now()});return {ok:true};}
 function median(a){const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 function pct(n,total){return total?(100*n/total).toFixed(1)+'%':'0.0%';}
+function renderResearch(){
+ const el=$('researchReport');
+ const a=rounds.slice().reverse().map(r=>Number(r.multiplier));
+ const n=a.length;
+ if(!n){el.innerHTML='<p class="muted">Abhi data nahi. Recent rounds paste/import karo.</p>';return;}
+ const low=x=>x<2, high=x=>x>=10, very=x=>x>=50;
+ function streak(test){let cur=0,best=0;for(const x of a){if(test(x)){cur++;best=Math.max(best,cur);}else cur=0;}let latest=0;for(let i=a.length-1;i>=0&&test(a[i]);i--)latest++;return {latest,best};}
+ const ls=streak(low),hs=streak(high),vs=streak(very);
+ const highIdx=a.map((x,i)=>high(x)?i:-1).filter(i=>i>=0);
+ const gaps=highIdx.slice(1).map((v,i)=>v-highIdx[i]-1);
+ const avgGap=gaps.length?gaps.reduce((s,x)=>s+x,0)/gaps.length:null;
+ const recent=a.slice(-Math.min(20,n)),prior=a.slice(Math.max(0,n-40),Math.max(0,n-20));
+ const rate=x=>x.length?100*x.filter(high).length/x.length:0;
+ const diff=prior.length?rate(recent)-rate(prior):null;
+ const pct=(x,total)=>total?(100*x/total).toFixed(1)+'%':'0%';
+ const highCount=highIdx.length, lowCount=a.filter(low).length, vCount=a.filter(very).length;
+ const current=a[a.length-1];
+ const sample=n<30?'Chhota sample: 30 se kam rounds. Is se strong conclusion nahi nikalta.':n<100?'Sample abhi limited hai; 100+ rounds par descriptive comparisons zyada stable honge.':'100+ rounds ka sample hai, lekin ye bhi future result predict nahi karta.';
+ const gapText=avgGap===null?'10x+ results abhi ek se kam hain; gap calculate nahi ho sakta.':'10x+ ke darmiyan average '+avgGap.toFixed(1)+' intervening rounds rahe (sirf historical average).';
+ let trend=diff===null?'Pichlay 20 rounds se pehle 20-round comparison ke liye data kam hai.':Math.abs(diff)<5?'Recent 20 rounds mein 10x+ rate pichlay 20 ke qareeb hai ('+diff.toFixed(1)+' percentage-point difference).':(diff>0?'Recent 20 rounds mein 10x+ frequency zyada':'Recent 20 rounds mein 10x+ frequency kam')+' hai ('+(diff>0?'+':'')+diff.toFixed(1)+' percentage points); ye random variation bhi ho sakti hai.';
+ el.innerHTML='<div class="stats"><div class="stat"><small>Below 2x</small><strong>'+lowCount+' · '+pct(lowCount,n)+'</strong></div><div class="stat"><small>10x or above</small><strong>'+highCount+' · '+pct(highCount,n)+'</strong></div><div class="stat"><small>50x or above</small><strong>'+vCount+' · '+pct(vCount,n)+'</strong></div><div class="stat"><small>Latest result</small><strong>'+fmt(current)+'</strong></div></div>'+
+ '<p><strong>Low streak:</strong> Abhi latest side par '+ls.latest+' consecutive rounds 2x se neeche; sample ka longest low streak '+ls.best+' tha.</p>'+
+ '<p><strong>High streak:</strong> Abhi latest side par '+hs.latest+' consecutive rounds 10x+; sample ka longest high streak '+hs.best+' tha. 50x+ longest streak: '+vs.best+'.</p>'+
+ '<p><strong>10x+ gap:</strong> '+gapText+'</p>'+
+ '<p><strong>Recent comparison:</strong> '+trend+'</p>'+
+ '<p class="muted">'+sample+'</p>'+
+ '<div class="notice">Is report ka koi hissa “ab high aana chahiye”, “ab low aayega” ya bet-entry signal nahi hai. Crash game ka agla result is history se reliably infer nahi hota.</div>';
+}
 function render(){
  const a=rounds.map(r=>Number(r.multiplier)),n=a.length;
+ renderResearch();
  $('count').textContent=n;$('historyCount').textContent=n+' records';
  $('updated').textContent=n?'Updated '+new Date(rounds[0].savedAt).toLocaleString():'No data yet';
  $('mean').textContent=n?fmt(a.reduce((s,x)=>s+x,0)/n):'—';
