@@ -1,39 +1,49 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><link rel="manifest" href="./manifest.json"><title>Aviator Research Lab</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><link rel="manifest" href="./manifest.json">
+<title>Aviator — Round Check</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--p:#152238;--line:#30435d;--txt:#edf3fb;--muted:#a7b6ca;--accent:#5ee0b5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui;padding:16px}main{max-width:950px;margin:auto}h1{font-size:1.5rem;margin-bottom:3px}.muted{color:var(--muted)}.card{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:15px;margin:14px 0}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}label{display:block;color:var(--muted);font-size:.85rem;margin:8px 0 4px}input,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:#0b1423;color:var(--txt);font:inherit}textarea{min-height:100px}button{padding:10px 13px;border-radius:9px;border:1px solid var(--line);background:#233750;color:var(--txt);font-weight:650;margin:8px 6px 0 0}button.primary{background:var(--accent);color:#062019;border-color:var(--accent)}.status{padding:10px;background:#102b2b;border-radius:8px;margin-top:10px;color:#baf5df}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}.metric{padding:12px;background:#20324b;border-radius:10px}.metric b{display:block;font-size:1.3rem}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.scroll{overflow:auto}small{color:var(--muted)}
-</style></head><body><main>
-<h1>Aviator Research Lab</h1><div class="muted">Manual historical monitor · No live feed · No next-round predictions</div>
-<div class="card"><h2>Add completed round</h2><div class="row"><div><label>Round ID</label><input id="rid" placeholder="3241093"></div><div><label>Multiplier</label><input id="mul" type="number" min="1" step=".01" placeholder="1.42"></div></div><button class="primary" id="add">Save round</button><div id="msg" class="status">Records stay in this browser.</div></div>
-<div class="card"><h2>Paste/import rounds</h2><small>One row per line: roundID,multiplier</small><textarea id="paste" placeholder="3241093,1.42&#10;3241094,2.15"></textarea><button id="preview">Preview & import</button><div id="previewMsg" class="muted"></div></div>
-<div class="card"><h2>Historical statistics</h2><div id="metrics" class="grid"></div><div class="scroll"><table><thead><tr><th>Threshold</th><th>Hits</th><th>Observed</th><th>95% Wilson interval</th></tr></thead><tbody id="stats"></tbody></table></div><p class="muted">These figures describe only your saved sample. They are not forecasts or betting signals.</p></div>
-<div class="card"><h2>Saved rounds</h2><button id="csv">Export CSV</button><button id="backup">JSON backup</button><label>Restore JSON backup</label><input type="file" id="restore" accept=".json,application/json"><button id="restoreBtn">Merge backup</button><div class="scroll"><table><thead><tr><th>Round ID</th><th>Multiplier</th><th>Saved</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-<div class="card"><h2>Recent 3-round analysis</h2><p class="muted">Enter the latest three completed multipliers in chronological order (oldest first). The app compares their multiplier bands with earlier saved sequences.</p><div class="row"><div><label>Round 1 · oldest</label><input id="recent1" type="number" min="1" step=".01" placeholder="1.24"></div><div><label>Round 2</label><input id="recent2" type="number" min="1" step=".01" placeholder="2.10"></div><div><label>Round 3 · latest</label><input id="recent3" type="number" min="1" step=".01" placeholder="1.08"></div></div><button class="primary" id="analyzeRecent">Analyze next-round history</button><div id="signalResult" class="status">Add at least 30 matching historical sequences before the app will show a historical lean. Otherwise it reports NO SIGNAL.</div><div id="signalDetail" class="muted"></div></div>
-<div class="card"><h2>Walk-forward backtest</h2><p class="muted">Tests whether three-round patterns would have correctly identified the most common next multiplier band using only earlier records. Requires at least 30 prior matches per prediction.</p><button id="runBacktest">Run backtest</button><div id="backtestResult" class="muted">Backtest not run yet.</div></div>
-<div class="card"><h2>System status</h2><div id="health" class="muted">Checking local storage…</div><small>Automatic live results are NOT CONNECTED. Clearing browser site data can erase records; export backups regularly.</small></div>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#152238;--line:#30435d;--text:#edf3fb;--muted:#a7b6ca;--accent:#5ee0b5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3150 0,#0b1220 58%);color:var(--text);font:16px/1.5 system-ui;padding:22px}
+main{max-width:520px;margin:8vh auto 0}h1{font-size:1.65rem;margin:0}p{color:var(--muted)}.sub{margin:5px 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 50px #0005}
+.inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:7px}input{width:100%;min-width:0;padding:14px 8px;border-radius:10px;border:1px solid var(--line);background:#0b1423;color:var(--text);font:inherit;text-align:center}
+button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:11px;background:var(--accent);color:#062019;font-weight:750;font-size:1rem}
+.result{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0d192a;text-align:center}
+.result strong{display:block;font-size:1.25rem;letter-spacing:.02em}.result small{display:block;color:var(--muted);margin-top:6px}
+.note{font-size:.84rem;margin:16px 2px 0}.foot{text-align:center;font-size:.78rem;margin-top:18px}
+@media(max-width:380px){body{padding:14px}.card{padding:15px}.inputs{gap:7px}input{padding:12px 3px}}
+</style>
+</head>
+<body><main>
+<h1>Aviator Round Check</h1>
+<p class="sub">Enter the last 3 completed multipliers, oldest to newest.</p>
+<section class="card">
+<div class="inputs">
+<div><label for="r1">Round 1 · oldest</label><input id="r1" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="1.24"></div>
+<div><label for="r2">Round 2</label><input id="r2" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="2.10"></div>
+<div><label for="r3">Round 3 · latest</label><input id="r3" type="number" min="1" max="1000000" step=".01" inputmode="decimal" placeholder="1.08"></div>
+</div>
+<button id="check" type="button">Check next round</button>
+<div class="result" aria-live="polite"><strong id="output">WAITING FOR INPUT</strong><small id="detail">No result has been analysed yet.</small></div>
+<p class="note">Important: these three past multipliers cannot reveal the next result. Aviator uses fresh round inputs and a cryptographic process; historical patterns do not provide a dependable next-round signal. This tool will not invent a multiplier or claim a winning percentage.</p>
+</section>
+<p class="foot">Offline-ready · No account connection · No bets placed</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);let db;
-function openDB(){return new Promise((ok,no)=>{let q=indexedDB.open('AviatorResearchLab',1);q.onupgradeneeded=()=>q.result.createObjectStore('rounds',{keyPath:'id'});q.onsuccess=()=>{db=q.result;ok()};q.onerror=()=>no(q.error)})}
-function all(){return new Promise((ok,no)=>{let q=db.transaction('rounds').objectStore('rounds').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
-function put(r){return new Promise((ok,no)=>{let t=db.transaction('rounds','readwrite'),s=t.objectStore('rounds'),q=s.get(r.id);q.onsuccess=()=>{if(q.result){ok(q.result.multiplier===r.multiplier?'duplicate':'conflict');return}s.add(r)};t.oncomplete=()=>ok('added');t.onerror=()=>no(t.error)})}
-function norm(id,m){id=String(id||'').trim();m=Number(m);if(!id)throw Error('Round ID required');if(!Number.isFinite(m)||m<1||m>1000000)throw Error('Multiplier must be at least 1');return{id,multiplier:Math.round(m*100)/100,addedAt:new Date().toISOString()}}
-function wilson(k,n){if(!n)return[0,0];let z=1.96,p=k/n,d=1+z*z/n,mid=(p+z*z/(2*n))/d,half=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return[100*(mid-half),100*(mid+half)]}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function refresh(){let a=(await all()).sort((x,y)=>String(y.addedAt).localeCompare(String(x.addedAt))),v=a.map(x=>x.multiplier);$('rows').innerHTML=a.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+x.multiplier.toFixed(2)+'x</td><td>'+esc(new Date(x.addedAt).toLocaleString())+'</td></tr>').join('')||'<tr><td colspan="3">No records yet</td></tr>';let avg=v.length?v.reduce((s,x)=>s+x,0)/v.length:0;$('metrics').innerHTML=[['Rounds',v.length],['Mean',v.length?avg.toFixed(2)+'x':'—'],['Minimum',v.length?Math.min(...v).toFixed(2)+'x':'—'],['Maximum',v.length?Math.max(...v).toFixed(2)+'x':'—']].map(x=>'<div class="metric"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('');$('stats').innerHTML=[1.1,1.2,1.5,2,3,5,10].map(t=>{let k=v.filter(x=>x>=t).length,[lo,hi]=wilson(k,v.length);return '<tr><td>'+t.toFixed(2)+'x</td><td>'+k+'/'+v.length+'</td><td>'+(v.length?(100*k/v.length).toFixed(1)+'%':'—')+'</td><td>'+(v.length?lo.toFixed(1)+'–'+hi.toFixed(1)+'%':'—')+'</td></tr>'}).join('');$('health').textContent='IndexedDB available · '+v.length+' saved rounds · Manual entry only'}
-$('add').onclick=async()=>{try{let r=norm($('rid').value,$('mul').value),s=await put(r);$('msg').textContent=s==='added'?'SAVED · '+r.id+' · '+r.multiplier+'x':s==='duplicate'?'Duplicate ignored.':'CONFLICT: this ID already has a different multiplier.';$('rid').value='';$('mul').value='';await refresh()}catch(e){$('msg').textContent=e.message}};
-$('preview').onclick=async()=>{let lines=$('paste').value.trim().split(/\r?\n/).filter(Boolean),counts={added:0,duplicate:0,conflict:0,invalid:0};for(let line of lines){let p=line.split(/[;,\t ]+/);try{let r=norm(p[0],p[1]),s=await put(r);counts[s]++}catch(e){counts.invalid++}}$('previewMsg').textContent='Import result: '+JSON.stringify(counts);await refresh()};
-$('csv').onclick=async()=>{let a=await all(),s='id,multiplier,addedAt\n'+a.map(x=>[x.id,x.multiplier,x.addedAt].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download('aviator-rounds.csv',s,'text/csv')};
-$('backup').onclick=async()=>{let a=await all();download('aviator-backup.json',JSON.stringify({format:'aviator-lab',version:1,records:a},null,2),'application/json')};
-$('restoreBtn').onclick=async()=>{let f=$('restore').files[0];if(!f){$('previewMsg').textContent='Choose a JSON file first.';return}try{let j=JSON.parse(await f.text()),a=j.records;if(!Array.isArray(a))throw Error('Invalid backup');let c={added:0,duplicate:0,conflict:0,invalid:0};for(let x of a){try{c[await put(norm(x.id,x.multiplier))]++}catch(e){c.invalid++}}$('previewMsg').textContent='Restore merged: '+JSON.stringify(c);await refresh()}catch(e){$('previewMsg').textContent='Restore rejected: '+e.message}};
-function download(n,s,t){let u=URL.createObjectURL(new Blob([s],{type:t})),a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
-
-const bands=['<1.20x','1.20–1.49x','1.50–1.99x','2.00–4.99x','5.00x+'];
-function band(x){return x<1.2?0:x<1.5?1:x<2?2:x<5?3:4}
-function orderedRounds(a){return a.slice().sort((x,y)=>{let nx=Number(x.id),ny=Number(y.id);if(Number.isFinite(nx)&&Number.isFinite(ny)&&nx!==ny)return nx-ny;return String(x.addedAt).localeCompare(String(y.addedAt))})}
-function patternMap(a,end){let m=new Map();for(let i=3;i<end;i++){let key=a.slice(i-3,i).map(x=>band(x.multiplier)).join('-');let b=band(a[i].multiplier);if(!m.has(key))m.set(key,[0,0,0,0,0]);m.get(key)[b]++}return m}
-$('analyzeRecent').onclick=async()=>{try{let vals=[1,2,3].map(i=>Number($('recent'+i).value));if(vals.some(x=>!Number.isFinite(x)||x<1)){ $('signalResult').textContent='Enter all three valid multipliers (1.00x or higher).';$('signalDetail').textContent='';return}let a=orderedRounds(await all());if(a.length<4){$('signalResult').textContent='NO SIGNAL · Save more historical rounds first.';$('signalDetail').textContent='At least 4 rounds are needed to form even one historical 3-to-1 sequence; 30+ matching sequences are required for a historical lean.';return}let key=vals.map(band).join('-'),counts=patternMap(a,a.length).get(key)||[0,0,0,0,0],n=counts.reduce((s,x)=>s+x,0),total=a.length-3,base=[0,0,0,0,0];for(let i=3;i<a.length;i++)base[band(a[i].multiplier)]++;let max=Math.max(...counts),idx=counts.indexOf(max),baseRate=total?base[idx]/total:0,share=n?max/n:0,eligible=n>=30&&share>=baseRate+.05;$('signalResult').textContent=eligible?'HISTORICAL LEAN · '+bands[idx]+' (not a prediction)':'NO SIGNAL · insufficient evidence';$('signalDetail').innerHTML='Matched historical sequences: <b>'+n+'</b> · Pattern: '+key.split('-').map(x=>bands[Number(x)]).join(' → ')+'<br>Next-band distribution: '+bands.map((b,i)=>b+': '+counts[i]+' ('+(n?(100*counts[i]/n).toFixed(1):'0.0')+'%)').join(' · ')+'<br>Most common band baseline: '+(100*baseRate).toFixed(1)+'% · Matched share: '+(100*share).toFixed(1)+'%<br><small>Only multiplier bands are compared, not exact multipliers. Correlation in historical data does not establish a causal edge or guarantee the next result.</small>'}catch(e){$('signalResult').textContent='Analysis error: '+e.message}};
-$('runBacktest').onclick=async()=>{let a=orderedRounds(await all()),pred=0,correct=0;for(let i=3;i<a.length;i++){let m=patternMap(a,i),key=a.slice(i-3,i).map(x=>band(x.multiplier)).join('-'),c=m.get(key);if(!c)continue;let n=c.reduce((s,x)=>s+x,0);if(n<30)continue;let max=Math.max(...c),pick=c.indexOf(max);pred++;if(pick===band(a[i].multiplier))correct++}$('backtestResult').innerHTML='Eligible historical predictions: <b>'+pred+'</b><br>Correct next-band classifications: <b>'+correct+'</b><br>Walk-forward hit rate: <b>'+(pred?(100*correct/pred).toFixed(1)+'%':'—')+'</b><br><small>This is a retrospective category-classification test, not proof of betting profitability. With few eligible predictions, the result is not meaningful.</small>'};
-
-(async()=>{try{await openDB();await refresh();if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){$('health').textContent='Storage error: '+e.message}})();
-</script></body></html>
+const el=id=>document.getElementById(id);
+el('check').addEventListener('click',()=>{
+ const values=['r1','r2','r3'].map(id=>Number(el(id).value));
+ if(values.some((v,i)=>!Number.isFinite(v)||v<1||v>1000000||el(['r1','r2','r3'][i]).value.trim()==='')){
+  el('output').textContent='INPUT INCOMPLETE';
+  el('detail').textContent='Enter all 3 completed multipliers (minimum 1.00x).';
+  return;
+ }
+ el('output').textContent='NEXT ROUND: UNPREDICTABLE';
+ el('detail').textContent='Your inputs: '+values.map(v=>v.toFixed(2)+'x').join(' → ')+' · No reliable signal.';
+});
+if('serviceWorker'in navigator&&isSecureContext){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body></html>
