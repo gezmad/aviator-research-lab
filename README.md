@@ -1,33 +1,36 @@
 # Aviator Research Lab
 
-Offline-first browser app for recording **completed** Aviator rounds and inspecting the saved sample. It is a historical logger, not a predictor.
+An offline-ready browser app for recording completed rounds and exploring descriptive historical statistics. It is a logger/research tool, not a predictor.
+
+## Use it
+1. Open the GitHub Pages URL over HTTPS.
+2. Add a single multiplier, or paste many multipliers separated by commas/new lines.
+3. Choose whether the pasted list is newest-first or oldest-first.
+4. Round IDs are optional. If supplied, duplicate IDs are skipped.
+5. Data is saved in the current browser profile.
 
 ## Features
-- Manual round ID and multiplier entry.
-- Paste multiple `roundID,multiplier` rows.
-- Duplicate IDs are ignored; conflicting values for an existing ID are rejected.
-- Local IndexedDB persistence.
-- CSV export and JSON backup/merge-restore.
-- Threshold hit counts, observed percentages, and 95% Wilson intervals.
-- Offline app shell through a service worker (after the first successful online load).
+- Add a single completed round with an optional round ID.
+- Bulk paste values such as `1.19x, 3.67x, 4.03x` or rows such as `3241093,1.42`.
+- Newest-first or oldest-first import ordering.
+- Local browser storage; no account or server connection.
+- Average, median, minimum/maximum, threshold frequencies, and multiplier distribution.
+- Remove individual records.
+- CSV export and JSON backup/restore.
+- Offline app shell after the first successful online load.
+- Separate cryptographic research page for SHA-256 commitment checks and generic SHA/HMAC experiments.
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. The workflow in `.github/workflows/pages.yml` will deploy the root folder after a push to `main`.
-4. Open the Pages URL shown in Settings → Pages over HTTPS.
-5. Test saving a sample round, reload, export a backup, and then test offline mode.
-
-## Cryptographic research lab
-- Open `crypto-lab.html` to verify a revealed server seed against a published SHA-256 commitment.
-- Includes browser Web Crypto SHA-256, SHA-512, HMAC-SHA-512, and a local CSPRNG demonstration.
-- Candidate digest constructions are explicitly exploratory; the exact SPRIBE hash-to-multiplier algorithm is not claimed or assumed.
-- Run `node --test tests/crypto-lab.test.mjs` for cryptographic test vectors.
+## Cryptographic research
+The crypto page can check whether a revealed server seed matches a supplied SHA-256 commitment. Generic digest candidates are research hypotheses only; they are not asserted to be the official SPRIBE formula.
 
 ## Important limitations
-- **No live results feed is connected.** Rounds must be entered or pasted by the user.
-- No official Spribe algorithm / Provably Fair verification is implemented.
-- Historical frequencies and streaks cannot predict the next hidden round and are not betting signals.
-- GitHub Actions static check and GitHub Pages deployment completed successfully for the current published revision. Real Android-device behavior and live gameplay-feed integration have not been tested.
-- Local data is stored in that browser profile. Clearing site data can erase it; export backups regularly.
-- This compact repository app is not the separate multi-page Claude project and does not include its four-model backtester, conditional-frequency engine, encrypted backup system, or full verifier.
+- No live Aviator/SPRIBE feed or private server connection is integrated.
+- No official crash-point formula or full Provably Fair result verifier is implemented.
+- A published commitment cannot be reversed to reveal a secret future seed.
+- Historical frequencies and streaks do not reliably predict the next hidden multiplier and are not betting signals.
+- All round history is stored locally in the browser. Export a JSON backup before clearing site data or changing devices.
+- The app has passed its automated GitHub Actions checks. Real-device behavior should still be tested on the user's Android browser.
+
+## Developer checks
+- `node scripts/check.mjs`
+- `node --test tests/*.test.mjs`
