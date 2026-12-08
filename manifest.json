@@ -1,0 +1,10 @@
+{
+  "name": "Aviator Research Lab",
+  "short_name": "Aviator Lab",
+  "description": "Offline historical round logger and statistics",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827"
+}
