@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/check.mjs
+      - run: node --test tests/*.test.mjs
   deploy:
     needs: check
     environment:
