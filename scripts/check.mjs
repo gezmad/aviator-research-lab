@@ -11,11 +11,10 @@ const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
 if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
 
-for (const id of ['rid','mul','add','paste','preview','metrics','stats','rows','backup','restore','health']) {
+for (const id of ['r1','r2','r3','check','output','detail']) {
   if (!ids.includes(id)) throw new Error('Missing required UI element: ' + id);
 }
-const lower = html.toLowerCase();
-for (const phrase of ['not connected', 'not forecasts', 'historical statistics']) {
-  if (!lower.includes(phrase)) throw new Error('Missing limitation label: ' + phrase);
+for (const phrase of ['next round: unpredictable', 'cannot reveal the next result', 'will not invent a multiplier']) {
+  if (!html.toLowerCase().includes(phrase)) throw new Error('Missing safety/limitation label: ' + phrase);
 }
-console.log('Static checks passed: inline JS syntax, unique HTML IDs, required controls, and limitation labels.');
+console.log('Static checks passed: inline JS syntax, unique IDs, 3 inputs, output control, and no-prediction disclosure.');
